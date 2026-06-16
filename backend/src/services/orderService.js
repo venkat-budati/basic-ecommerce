@@ -1,8 +1,7 @@
+import mongoose from "mongoose";
+import Order from "../models/Order.js";
 import { getUserById } from "./userService.js";
 import { getServiceById } from "./serviceService.js";
-
-const orders = [];
-let nextOrderId = 1;
 
 export const createOrder = async ({ userId, serviceId, quantity }) => {
   const user = await getUserById(userId);
@@ -17,34 +16,31 @@ export const createOrder = async ({ userId, serviceId, quantity }) => {
   }
 
   const orderQuantity = Number(quantity);
-  const order = {
-    id: nextOrderId,
-    userId: Number(userId),
-    serviceId: Number(serviceId),
+  const order = new Order({
+    userId: user._id,
+    serviceId: service._id,
     quantity: orderQuantity,
     totalPrice: service.price * orderQuantity
-  };
+  });
 
-  nextOrderId += 1;
-  orders.push(order);
+  await order.save();
   return { order };
 };
 
 export const getAllOrders = async () => {
-  return orders;
+  return Order.find();
 };
 
 export const getOrderById = async (id) => {
-  return orders.find((order) => order.id === Number(id));
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    return null;
+  }
+  return Order.findById(id);
 };
 
 export const deleteOrder = async (id) => {
-  const orderIndex = orders.findIndex((order) => order.id === Number(id));
-
-  if (orderIndex === -1) {
+  if (!mongoose.Types.ObjectId.isValid(id)) {
     return null;
   }
-
-  const deletedOrders = orders.splice(orderIndex, 1);
-  return deletedOrders[0];
+  return Order.findByIdAndDelete(id);
 };

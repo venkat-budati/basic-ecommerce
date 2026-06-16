@@ -1,33 +1,26 @@
-const users = [];
-let nextUserId = 1;
+import mongoose from "mongoose";
+import User from "../models/User.js";
 
 export const createUser = async ({ name, email }) => {
-  const user = {
-    id: nextUserId,
-    name,
-    email
-  };
-
-  nextUserId += 1;
-  users.push(user);
+  const user = new User({ name, email });
+  await user.save();
   return user;
 };
 
 export const getAllUsers = async () => {
-  return users;
+  return User.find();
 };
 
 export const getUserById = async (id) => {
-  return users.find((user) => user.id === Number(id));
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    return null;
+  }
+  return User.findById(id);
 };
 
 export const deleteUser = async (id) => {
-  const userIndex = users.findIndex((user) => user.id === Number(id));
-
-  if (userIndex === -1) {
+  if (!mongoose.Types.ObjectId.isValid(id)) {
     return null;
   }
-
-  const deletedUsers = users.splice(userIndex, 1);
-  return deletedUsers[0];
+  return User.findByIdAndDelete(id);
 };

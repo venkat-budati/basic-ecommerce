@@ -44,3 +44,11 @@ export const deleteOrder = async (id) => {
   }
   return Order.findByIdAndDelete(id);
 };
+
+export const getOrdersByUserId = async (userId) => {
+  if (!mongoose.Types.ObjectId.isValid(userId)) {
+    return [];
+  }
+  return Order.find({ userId });
+};
+

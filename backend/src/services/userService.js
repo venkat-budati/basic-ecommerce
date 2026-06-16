@@ -24,3 +24,11 @@ export const deleteUser = async (id) => {
   }
   return User.findByIdAndDelete(id);
 };
+
+export const updateUser = async (id, updateData) => {
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    return null;
+  }
+  return User.findByIdAndUpdate(id, updateData, { new: true, runValidators: true });
+};
+

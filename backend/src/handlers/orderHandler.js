@@ -2,7 +2,8 @@ import {
   createOrder,
   deleteOrder,
   getAllOrders,
-  getOrderById
+  getOrderById,
+  getOrdersByUserId
 } from "../services/orderService.js";
 
 export const createOrderHandler = async (req, res) => {
@@ -88,3 +89,17 @@ export const deleteOrderHandler = async (req, res) => {
     return res.status(500).json({ success: false, message: error.message });
   }
 };
+
+export const getOrdersByUserIdHandler = async (req, res) => {
+  try {
+    const { userId } = req.params;
+    const orders = await getOrdersByUserId(userId);
+    return res.status(200).json({
+      success: true,
+      data: orders
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
